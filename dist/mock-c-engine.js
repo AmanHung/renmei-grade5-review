@@ -3,7 +3,7 @@
  function select(template,bank,units,records,owner){
   const byId=new Map(bank.map(q=>[q.id,q]));
   const origin=q=>q.examOrigin||q.id;
-  const identity=q=>q.unit+'|'+(q.passage||'')+'|'+q.text.replace(/^〈[^〉]+〉/,'');
+  const identity=q=>q.unit+'|'+(q.figure?JSON.stringify(q.figure):'')+'|'+(q.passage||'')+'|'+q.text.replace(/^〈[^〉]+〉/,'');
   const aliases=new Map();for(const q of bank)aliases.set(q.id,identity(byId.get(origin(q))||q));
   const history=new Map(),wrongTypes=new Set(),wrongConcepts=new Set();
   for(const e of [...records].filter(e=>e.learner===owner&&e.kind==='answer').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)))){
