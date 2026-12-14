@@ -31,6 +31,7 @@ jobs:
       - run: node test-cloud.cjs
       - run: node test-reading.cjs
       - run: node test-grades.cjs
+      - run: node test-finals.cjs
       - run: node test-visuals.cjs
       - run: node test-mock-exams.cjs
       - run: node test-exam-diagrams.cjs

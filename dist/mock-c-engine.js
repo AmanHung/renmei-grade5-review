@@ -19,12 +19,13 @@
   const taken=new Set(),families=new Set(),entries=[],reasons={wrong:0,unseen:0,related:0,review:0};
   const take=(q,section)=>{taken.add(identity(q));if(q.family)families.add(q.family);entries.push({questionId:q.id,points:section.pointsEach,section:section.id});const r=rank(q);reasons[r<2?'wrong':r===2?'unseen':r<5?'related':'review']++;};
   for(const section of template.sections){
-   if(section.id==='reading'){
+   if(section.id==='reading'||template.unitReading){
     const groups=[...new Set(pool.map(q=>q.passageId).filter(Boolean))].map(id=>pool.filter(q=>q.passageId===id).sort((a,b)=>a.readingOrder-b.readingOrder)).filter(g=>g.length===5&&new Set(g.map(q=>q.readingOrder)).size===5);
     for(const u of units.filter(u=>u.active!==false&&u.grade===template.grade&&u.subject===template.subject)){
+     if(template.unitReading&&section.id!=='unit'+u.id)continue;
      const candidates=groups.filter(g=>g[0].unit===u.id).sort((a,b)=>a.reduce((n,q)=>n+rank(q),0)-b.reduce((n,q)=>n+rank(q),0)||a[0].id.localeCompare(b[0].id));
      if(candidates.length<2)throw Error('完整閱讀題組不足，請家長協助。');
-     candidates.slice(0,2).forEach(g=>g.forEach(q=>take(q,section)));
+     candidates.slice(0,template.unitReading?1:2).forEach(g=>g.forEach(q=>take(q,section)));
     }
    }else for(const slot of section.entries){
     const old=byId.get(slot.questionId),candidates=pool.filter(q=>q.unit===old.unit&&!q.passageId&&q.type===old.type&&!taken.has(identity(q))&&(!q.family||!families.has(q.family))).sort(compare);
