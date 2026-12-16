@@ -24,3 +24,7 @@
 .case-data small{display:block;font-size:14px;color:#4a635b;line-height:1.6;margin-top:6px}
 .case-data .cell-bar{display:block;background:#48937f;border-radius:3px;height:5px;margin-top:4px}
 @media(max-width:500px){.case-data table{font-size:16px}.case-data td,.case-data th{padding:7px 4px}}
+
+@media(min-width:950px){.practice-modes.has-judgment{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:949px){.practice-modes.has-judgment button:last-child{grid-column:1/-1}}
+@media(max-width:480px){.practice-modes.has-judgment{grid-template-columns:1fr}.practice-modes.has-judgment button{min-height:0;padding:12px;gap:4px}}

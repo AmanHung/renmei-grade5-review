@@ -5,7 +5,7 @@ require('./dist/finals');
 const E=require('./dist/engine'),M=require('./dist/mock-engine'),C=require('./dist/mock-c-engine');
 const units=REVIEW_UNITS.filter(u=>u.active!==false),bank=units.flatMap(u=>u.questions);
 assert.equal(units.length,27);
-assert.equal(new Set(bank.map(q=>q.id)).size,2600);
+assert.equal(new Set(bank.map(q=>q.id)).size,2735);
 assert.equal(REVIEW_EXAMS.length,30);
 const logServer={};
 require('node:vm').runInNewContext(fs.readFileSync('gas/Code.gs','utf8'),logServer);
@@ -17,7 +17,7 @@ for(const u of units){
  assert.equal(u.cards.length,20);
  assert.equal(new Set(u.cards.map(c=>c.id)).size,20);
  assert.equal(new Set(u.cards.map(c=>c.title)).size,20);
- assert.equal(u.questions.length,({國語:u.grade===5?175:105,英語:40,自然:50,社會:50,數學:143})[u.subject]);
+ assert.equal(u.questions.length,({國語:u.grade===5?175:105,英語:40,自然:65,社會:65,數學:143})[u.subject]);
  assert.equal(new Set(u.questions.map(q=>JSON.stringify([q.passage,q.text,q.figure]))).size,u.questions.length);
  const groups=E.readingGroups(u.questions.filter(q=>q.passageId));
  assert.equal(groups.length,({國語:u.grade===5?23:9,英語:5,自然:5,社會:5,數學:5})[u.subject]);
@@ -84,7 +84,26 @@ for(const u of units){
    if(mode==='reading')assert.equal(E.readingGroups(draw).length,n/5);
   }
  }
+ if(['自然','社會'].includes(u.subject)){
+  const tf=E.practiceBank(u,'judgment');
+  assert.equal(tf.length,20);
+  assert.equal(tf.filter(q=>q.answer===0).length,10);
+  assert.deepEqual(E.practiceCounts(tf),[5,10,20]);
+  for(const q of tf){
+   assert(q.text.length>=23&&q.explanation.length>=10,q.text);
+   logServer.normalizeEvent_({id:'event-test-000001',sessionId:'session-test-0001',learner:'測試',kind:'answer',questionId:q.id,questionType:q.type,elapsedSeconds:2,correct:true});
+  }
+  for(const n of [5,10,20]){
+   let cycle=[],last=[];
+   while(cycle.length<20){
+    last=E.sample(tf,n,{last,cycle}).map(q=>q.id);
+    cycle.push(...last);
+   }
+   assert.equal(new Set(cycle).size,20);
+  }
+ }
  for(const q of u.questions){
+  if(q.type==='single')assert.equal(q.options.length,4,q.text);
   assert(q.explanation&&q.text&&!q.explanation.includes('undefined'));
   const p=E.prepare(q);
   if(q.type==='single'||q.type==='boolean')assert.equal(p.options[p.answer],q.options[q.answer]);
@@ -100,6 +119,7 @@ for(const t of REVIEW_EXAMS){
  const d=M.create(paper,bank,'test',()=>paper.id);
  assert(M.compatible(d,t,'test'));
  assert.equal(d.questions.length,t.count);
+ if(['自然','社會'].includes(t.subject))assert.equal(d.questions.filter(q=>q.type==='boolean').length,t.count/2);
  for(const q of d.questions){
   assert(!q.lesson);const u=REVIEW_UNITS[q.unit];
   assert.equal(u.grade,t.grade);assert.equal(u.subject,t.subject);
@@ -119,4 +139,4 @@ for(const file of ['index','parent']){
  assert(html.includes('finals.js'));
  if(file==='index')assert(html.includes('mock-c-engine.js'));
 }
-console.log('PASS finals: 27 units, 2600 questions, 30 papers');
+console.log('PASS finals: 27 units, 2735 questions, 30 papers');
