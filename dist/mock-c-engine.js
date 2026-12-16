@@ -20,7 +20,7 @@
   const take=(q,section)=>{taken.add(identity(q));if(q.family)families.add(q.family);entries.push({questionId:q.id,points:section.pointsEach,section:section.id});const r=rank(q);reasons[r<2?'wrong':r===2?'unseen':r<5?'related':'review']++;};
   for(const section of template.sections){
    if(section.id==='reading'||template.unitReading){
-    const groups=[...new Set(pool.map(q=>q.passageId).filter(Boolean))].map(id=>pool.filter(q=>q.passageId===id).sort((a,b)=>a.readingOrder-b.readingOrder)).filter(g=>g.length===5&&new Set(g.map(q=>q.readingOrder)).size===5);
+    const groups=[...new Set(pool.filter(q=>!q.lesson).map(q=>q.passageId).filter(Boolean))].map(id=>pool.filter(q=>q.passageId===id).sort((a,b)=>a.readingOrder-b.readingOrder)).filter(g=>g.length===5&&new Set(g.map(q=>q.readingOrder)).size===5);
     for(const u of units.filter(u=>u.active!==false&&u.grade===template.grade&&u.subject===template.subject)){
      if(template.unitReading&&section.id!=='unit'+u.id)continue;
      const candidates=groups.filter(g=>g[0].unit===u.id).sort((a,b)=>a.reduce((n,q)=>n+rank(q),0)-b.reduce((n,q)=>n+rank(q),0)||a[0].id.localeCompare(b[0].id));

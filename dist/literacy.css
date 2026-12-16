@@ -5,3 +5,11 @@
 .article-return{float:right;font-size:15px;color:#426737;padding:5px;text-decoration:underline}#reading-article{scroll-margin-top:20px}
 
 .grade-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 44px;background:#f4f6ed;border-bottom:1px solid #dce4d7}.grade-picker>span{font-size:16px;color:#53694f}.grade-picker button{font:inherit;font-size:17px;min-height:52px;padding:12px 22px;border:1px solid #bacbb2;border-radius:12px;background:#fffefa;color:#436339}.grade-picker button.selected{background:#426737;color:white;border-color:#426737}.math-figure{margin:20px auto;padding:20px;max-width:560px;background:#f8faf3;border:1px solid #dce4d7;border-radius:14px}.math-figure figcaption{font-size:19px;line-height:1.7}.math-figure svg{display:block;width:100%;max-height:290px}.math-figure svg text{font-size:13px;fill:#344d3d}.angle-figure{max-width:360px}.unit-meta{display:block}.grade-picker button:focus-visible{outline:3px solid #adca9b;outline-offset:3px}@media(max-width:1180px){.grade-picker{padding:16px 32px}}@media(max-width:760px){.grade-picker{padding:14px 20px;gap:8px}.grade-picker>span{width:100%}.grade-picker button{font-size:16px;padding:10px 16px}}
+
+.lesson-menu{border:1px solid #c7ded3;background:#edf6f0;color:#214939;border-radius:18px;padding:20px;margin:18px 0;line-height:1.75}
+.lesson-menu h2{font-size:21px;margin:0}
+.lesson-menu p{margin:6px 0 14px}
+.lesson-menu div{display:flex;flex-wrap:wrap;gap:10px}
+.lesson-menu button{flex:1 1 210px;height:auto;white-space:normal;line-height:1.6;background:white;padding:12px}
+.lesson-menu summary{cursor:pointer;font-weight:700}
+.para-number{display:inline-block;font:bold 15px/1.7 system-ui;text-align:center;min-width:1.7em;background:#deebe1;color:#275443;border-radius:50%;margin-right:9px;vertical-align:2px}
