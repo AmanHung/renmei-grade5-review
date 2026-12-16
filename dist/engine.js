@@ -17,6 +17,23 @@
   }
   return shuffle([...required,...shuffle(extras,rng).slice(0,2)],rng);
  }
+ // Draw whole articles without replacement. A two-article session may
+ // finish one cycle and start the next. Exclude the previous session too.
+ function readingRound(bank,count,prior={},rng=Math.random){
+  const groups=readingGroups(bank);
+  const last=new Set(prior.last||[]);
+  const used=new Set(prior.passages||[]);
+  const picked=[];
+  while(picked.length<count){
+   if(used.size===groups.length)used.clear();
+   const eligible=groups.filter(g=>!used.has(g[0].passageId)&&!picked.includes(g[0]));
+   const fresh=eligible.filter(g=>!g.some(q=>last.has(q.id)));
+   const group=shuffle(fresh.length?fresh:eligible,rng)[0];
+   picked.push(...group);
+   used.add(group[0].passageId);
+  }
+  return {picked,passages:used.size===groups.length?[]:[...used]};
+ }
  function sample(bank,count,history={},rng=Math.random){
    count=Math.min(count,bank.length);
    if(count===5&&bank.length===20&&bank.every(q=>q.lesson&&q.passageId===bank[0].passageId))
@@ -59,13 +76,13 @@
  function ready(q,selected){if(q.type==='text')return typeof selected==='string'&&textAnswer(selected).length>0;if(q.type==='numeric')return numeric(selected)!==null;if(q.type==='matching')return Array.isArray(selected)&&selected.length===q.left.length&&selected.every(x=>Number.isInteger(x)&&x>=0);if(q.type==='multiple')return Array.isArray(selected)&&selected.length>0;return Number.isInteger(selected)&&selected>=0;}
  function correct(q,selected){if(!ready(q,selected))return false;if(q.type==='text')return [q.answer,...(q.acceptedAnswers||[])].some(a=>textAnswer(a)===textAnswer(selected));if(q.type==='numeric')return numeric(selected)===q.answer;if(q.type==='matching')return q.answer.every((a,i)=>a===selected[i]);if(q.type==='multiple')return q.answer.length===selected.length&&q.answer.every(a=>selected.includes(a));return q.answer===selected;}
  function readingGroups(bank){const groups=new Map();for(const q of bank){const key=q.passageId||q.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(q);}return [...groups.values()].map(g=>g.sort((a,b)=>(a.readingOrder||0)-(b.readingOrder||0)));}
- function quizOrder(questions,bank=questions,review=false,rng=Math.random){const ordered=[],added=new Set();for(const q of shuffle(questions,rng)){if(added.has(q.passageId||q.id))continue;const group=q.passageId?(review&&!q.lesson?bank:questions).filter(x=>x.passageId===q.passageId).sort((a,b)=>a.readingOrder-b.readingOrder):[q];if(review&&ordered.length+group.length>20)continue;ordered.push(...(q.lesson?shuffle(group,rng):group));added.add(q.passageId||q.id);}return ordered;}
+ function quizOrder(questions,bank=questions,review=false,rng=Math.random){const ordered=[],added=new Set();for(const q of (!review&&questions[0]?.dataTable?questions:shuffle(questions,rng))){if(added.has(q.passageId||q.id))continue;const group=q.passageId?(review&&!q.lesson?bank:questions).filter(x=>x.passageId===q.passageId).sort((a,b)=>a.readingOrder-b.readingOrder):[q];if(review&&ordered.length+group.length>20)continue;ordered.push(...(q.lesson?shuffle(group,rng):group));added.add(q.passageId||q.id);}return ordered;}
  function practiceBank(unit,mode){
    if(!unit.literacyAvailable)return unit.questions;
    if(mode?.startsWith('lesson'))return unit.questions.filter(q=>q.lesson===Number(mode.slice(6)));
    return unit.questions.filter(q=>mode==='reading'?q.passageId&&!q.lesson:!q.passageId);
  }
  function practiceCounts(bank){if(bank[0]?.lesson)return [5];if(bank.length===5&&bank.every(q=>q.passageId))return [5];const cap=Math.floor(bank.length/2);return [3,5,10,20,40].filter(n=>n<=cap&&(!bank[0]?.passageId||n%5===0));}
- const api={shuffle,sample,prepare,ready,correct,numeric,readingGroups,quizOrder,practiceBank,practiceCounts};
+ const api={shuffle,readingRound,sample,prepare,ready,correct,numeric,readingGroups,quizOrder,practiceBank,practiceCounts};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ReviewEngine=api;
 })(globalThis);

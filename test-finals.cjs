@@ -5,17 +5,45 @@ require('./dist/finals');
 const E=require('./dist/engine'),M=require('./dist/mock-engine'),C=require('./dist/mock-c-engine');
 const units=REVIEW_UNITS.filter(u=>u.active!==false),bank=units.flatMap(u=>u.questions);
 assert.equal(units.length,27);
-assert.equal(new Set(bank.map(q=>q.id)).size,2265);
+assert.equal(new Set(bank.map(q=>q.id)).size,2600);
 assert.equal(REVIEW_EXAMS.length,30);
+const logServer={};
+require('node:vm').runInNewContext(fs.readFileSync('gas/Code.gs','utf8'),logServer);
+const added=bank.filter(q=>q.dataTable&&/^u\d+-t8[1-4]-r[1-5]$/.test(q.id));
+assert.equal(added.length,335);
+for(const q of added)logServer.normalizeEvent_({id:'event-test-000001',sessionId:'session-test-0001',learner:'測試',kind:'answer',questionId:q.id,questionType:q.type,elapsedSeconds:2,correct:true});
 for(const u of units){
  assert.equal(REVIEW_UNITS[u.id],u);
  assert.equal(u.cards.length,20);
  assert.equal(new Set(u.cards.map(c=>c.id)).size,20);
  assert.equal(new Set(u.cards.map(c=>c.title)).size,20);
- assert.equal(u.questions.length,({國語:u.grade===5?175:105,英語:40,自然:35,社會:35,數學:123})[u.subject]);
+ assert.equal(u.questions.length,({國語:u.grade===5?175:105,英語:40,自然:50,社會:50,數學:143})[u.subject]);
  assert.equal(new Set(u.questions.map(q=>JSON.stringify([q.passage,q.text,q.figure]))).size,u.questions.length);
  const groups=E.readingGroups(u.questions.filter(q=>q.passageId));
- assert.equal(groups.length,({國語:u.grade===5?23:9,英語:5,自然:2,社會:2,數學:1})[u.subject]);
+ assert.equal(groups.length,({國語:u.grade===5?23:9,英語:5,自然:5,社會:5,數學:5})[u.subject]);
+ if(['自然','社會','數學'].includes(u.subject)){
+  const pool=E.practiceBank(u,'reading');
+  assert.deepEqual(E.practiceCounts(pool),[5,10]);
+  for(const sequence of [[5],[10],[10,5,10,10,5]]){
+   let prior={},cycle=[];
+   for(let i=0;i<100;i++){
+    const n=sequence[i%sequence.length],round=E.readingRound(pool,n,prior);
+    const draw=E.quizOrder(round.picked,pool,false);
+    assert.equal(draw.length,n);
+    assert(draw.every(q=>!prior.last?.includes(q.id)));
+    for(const q of draw.filter(q=>q.readingOrder===1)){
+     assert(!cycle.includes(q.passageId));
+     cycle.push(q.passageId);
+     if(cycle.length===5)cycle=[];
+    }
+    prior={last:draw.map(q=>q.id),passages:round.passages};
+   }
+  }
+  for(const q of pool){
+   assert(q.dataTable.caption&&q.dataTable.rows.length>=3);
+   assert(q.passage.length>=160&&q.passage.length>=(u.grade===5?200:160),q.passageTitle);
+  }
+ }
  for(const group of groups){
   const first=group[0];
   assert(first.passage.split('\n\n').length>=3,first.passageTitle);
@@ -91,4 +119,4 @@ for(const file of ['index','parent']){
  assert(html.includes('finals.js'));
  if(file==='index')assert(html.includes('mock-c-engine.js'));
 }
-console.log('PASS finals: 27 units, 2265 questions, 30 papers');
+console.log('PASS finals: 27 units, 2600 questions, 30 papers');

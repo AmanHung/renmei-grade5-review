@@ -13,3 +13,14 @@
 .lesson-menu button{flex:1 1 210px;height:auto;white-space:normal;line-height:1.6;background:white;padding:12px}
 .lesson-menu summary{cursor:pointer;font-weight:700}
 .para-number{display:inline-block;font:bold 15px/1.7 system-ui;text-align:center;min-width:1.7em;background:#deebe1;color:#275443;border-radius:50%;margin-right:9px;vertical-align:2px}
+
+.reading-passage:has(.case-data){min-width:0}
+.case-data{max-width:100%;overflow:auto;margin:20px 0 12px;padding-bottom:4px}
+.case-data table{width:100%;border-collapse:separate;border-spacing:0;font-size:17px;line-height:1.5;background:white;color:#203f36;border-radius:10px;overflow:hidden}
+.case-data caption{text-align:left;font-size:18px;font-weight:700;color:#234d42;margin-bottom:8px}
+.case-data td,.case-data th{padding:9px 7px;text-align:center;border-bottom:1px solid #d8e4dc;vertical-align:middle}
+.case-data thead th{background:#28564b;color:#fff}
+.case-data tbody th{background:#e2eee5}
+.case-data small{display:block;font-size:14px;color:#4a635b;line-height:1.6;margin-top:6px}
+.case-data .cell-bar{display:block;background:#48937f;border-radius:3px;height:5px;margin-top:4px}
+@media(max-width:500px){.case-data table{font-size:16px}.case-data td,.case-data th{padding:7px 4px}}
