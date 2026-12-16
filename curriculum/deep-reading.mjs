@@ -51,6 +51,16 @@ export function enrich(units,papers) {
   for(const s of paper.sections)s.instructions='讀完本篇後回答五個問題。';
   paper.signature=createHash('sha256').update(JSON.stringify([paper.signature,'reading22',paper.entries])).digest('hex').slice(0,20);
  }
+ const extra=new Map();
+ for(const grade of [3,5]){
+  const data=fs.readFileSync(new URL('./lesson-'+grade+'.txt',import.meta.url),'utf8');
+  for(const block of data.split(/^#/m).filter(Boolean)){
+   const [key,...lines]=block.trim().split(/\r?\n/);
+   assert.equal(lines.length,15,key);
+   assert(!extra.has(key),key);
+   extra.set(key,lines);
+  }
+ }
  for(const name of ['lessons','math']){
   for(const block of source(name).split(/^#/m).filter(Boolean)){
    const [header,body,...lines]=block.trim().split('\n');
@@ -65,6 +75,13 @@ export function enrich(units,papers) {
    assert.equal(lines.length,5,title);
    u.literacyAvailable=true;
    lines.forEach((line,i)=>u.questions.push(item(meta,line,i+1,lesson?'課文理解':'數學閱讀')));
+   if(lesson){
+    const key=id+'-'+lesson;
+    const skills=['文意推論','情感體會','作者用意'];
+    extra.get(key).forEach((line,i)=>u.questions.push(item(meta,line,i+6,skills[Math.floor(i/5)])));
+    extra.delete(key);
+   }
   }
  }
+ assert.equal(extra.size,0);
 }

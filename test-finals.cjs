@@ -5,14 +5,14 @@ require('./dist/finals');
 const E=require('./dist/engine'),M=require('./dist/mock-engine'),C=require('./dist/mock-c-engine');
 const units=REVIEW_UNITS.filter(u=>u.active!==false),bank=units.flatMap(u=>u.questions);
 assert.equal(units.length,27);
-assert.equal(new Set(bank.map(q=>q.id)).size,2085);
+assert.equal(new Set(bank.map(q=>q.id)).size,2265);
 assert.equal(REVIEW_EXAMS.length,30);
 for(const u of units){
  assert.equal(REVIEW_UNITS[u.id],u);
  assert.equal(u.cards.length,20);
  assert.equal(new Set(u.cards.map(c=>c.id)).size,20);
  assert.equal(new Set(u.cards.map(c=>c.title)).size,20);
- assert.equal(u.questions.length,({國語:u.grade===5?130:60,英語:40,自然:35,社會:35,數學:123})[u.subject]);
+ assert.equal(u.questions.length,({國語:u.grade===5?175:105,英語:40,自然:35,社會:35,數學:123})[u.subject]);
  assert.equal(new Set(u.questions.map(q=>JSON.stringify([q.passage,q.text,q.figure]))).size,u.questions.length);
  const groups=E.readingGroups(u.questions.filter(q=>q.passageId));
  assert.equal(groups.length,({國語:u.grade===5?23:9,英語:5,自然:2,社會:2,數學:1})[u.subject]);
@@ -21,12 +21,30 @@ for(const u of units){
   assert(first.passage.split('\n\n').length>=3,first.passageTitle);
   if(first.lesson){
    assert(first.reflection&&first.example);
-   assert.equal(E.practiceBank(u,'lesson'+first.lesson).length,5);
+   const pool=E.practiceBank(u,'lesson'+first.lesson);
+   assert.equal(pool.length,20);
+   assert.equal(new Set(pool.map(q=>q.text)).size,20);
+   assert.deepEqual(E.practiceCounts(pool),[5]);
+   // Include an upgrade from the former fixed five-question session.
+   let last=pool.slice(0,5).map(q=>q.id);
+   for(let i=0;i<25;i++){
+    const cycle=[];
+    for(let round=0;round<4;round++){
+     const draw=E.sample(pool,5,{cycle,last});
+     assert.equal(draw.length,5);
+     for(const skill of ['文意推論','情感體會','作者用意'])
+      assert(draw.some(q=>q.readingSkill===skill));
+     assert(draw.every(q=>!last.includes(q.id)));
+     last=draw.map(q=>q.id);
+     cycle.push(...last);
+    }
+    assert.equal(new Set(cycle).size,20);
+   }
    assert(!E.practiceBank(u,'reading').includes(first));
   }
-  assert.deepEqual(group.map(q=>q.readingOrder),[1,2,3,4,5]);
+  assert.deepEqual(group.map(q=>q.readingOrder),Array.from({length:first.lesson?20:5},(_,i)=>i+1));
   assert.equal(new Set(group.map(q=>q.passage)).size,1);
-  assert.equal(E.quizOrder([group[2]],bank,true).length,5);
+  assert.equal(E.quizOrder([group[2]],bank,true).length,first.lesson?1:5);
  }
  for(const mode of u.literacyAvailable?['reading','concept']:['concept']){
   const pool=E.practiceBank(u,mode),counts=E.practiceCounts(pool);
@@ -73,4 +91,4 @@ for(const file of ['index','parent']){
  assert(html.includes('finals.js'));
  if(file==='index')assert(html.includes('mock-c-engine.js'));
 }
-console.log('PASS finals: 27 units, 2085 questions, 30 papers');
+console.log('PASS finals: 27 units, 2265 questions, 30 papers');
